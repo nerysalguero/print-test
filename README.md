@@ -10,5 +10,5 @@ It prints a sample receipt with a QR code as ESC/POS commands, with settings for
 letters per line, text size, QR mode and accents. **No data:** the page loads nothing from the
 network, sends nothing, and keeps only its settings and a test counter in the browser.
 
-`index.html` is built from `index.src.html` in Fenix's private notes; the QR library inlined in it is
+`index.html` is built from `print-test/index.src.html` in Fenix's private v2 repository; the QR library inlined in it is
 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 by Kazuhiko Arase (MIT).
