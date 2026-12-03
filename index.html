@@ -7,9 +7,10 @@
 <link rel="icon" href="data:,">
 <title>Prueba de impresión</title>
 <style>
-/* Fenix: prueba de impresión. Una sola página, sin red: no envía ni guarda datos fuera del teléfono. */
-:root{--bg:#f4f5f3;--card:#fff;--ink:#17191a;--soft:#5b6265;--line:#dfe3e1;--acc:#0d7680;--acc2:#0a5d65;--ok:#1d7a3a;--bad:#a5281b;--paper:#fffefa}
+/* Fenix: prueba de impresión v2. Una sola página, sin red: no envía ni guarda datos fuera del teléfono. */
+:root{--bg:#f4f5f3;--card:#fff;--ink:#17191a;--soft:#5b6265;--line:#dfe3e1;--acc:#0d7680;--acc2:#0a5d65;--ok:#1d7a3a;--bad:#a5281b}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
 h1{font-size:28px;line-height:1.1;margin:8px 0 2px}
@@ -26,30 +27,28 @@ button.alt{background:#e8f1f1;color:var(--acc2);min-height:44px;font-size:15px;m
 button.small{display:inline-block;width:auto;min-height:44px;font-size:15px;margin:10px 8px 0 0;background:#e8f1f1;color:var(--acc2)}
 .hint{color:var(--soft);font-size:14px;margin:6px 2px 16px}
 .hint:last-child{margin-bottom:0}
+.mode{margin:0 0 12px}
 #log{background:#101415;color:#e6efe9;border-radius:10px;padding:12px;font:13px/1.45 ui-monospace,"DejaVu Sans Mono",monospace;white-space:pre-wrap;word-break:break-word;min-height:80px;max-height:340px;overflow:auto;margin:0}
 details summary{font-weight:700;font-size:18px;cursor:pointer;min-height:32px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 label{display:block;font-size:14px;color:var(--soft)}
 select{display:block;width:100%;margin-top:4px;min-height:44px;font:16px inherit;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 10px}
 .paperwrap{display:flex;justify-content:center}
-.paper{background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 0 #0000000d;padding:14px 10px 22px;font-family:"DejaVu Sans Mono","Noto Sans Mono","Courier New",monospace;color:#111}
-.ln{white-space:pre;overflow:hidden}
-.ln.c{text-align:center}.ln.r{text-align:right}.ln.b{font-weight:700}
-.ln.big{font-size:200%;line-height:1.15}
-.qr{display:flex;justify-content:center;margin:6px 0}
-.qr svg{display:block}
+#preview{display:block;width:288px;max-width:100%;height:auto;image-rendering:pixelated;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 #0000000d}
 ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
 #printarea{display:none}
-@media print{
-  body{background:#fff}
-  main{display:none!important}
-  #printarea{display:block;margin:0;padding:0;font-family:"DejaVu Sans Mono","Noto Sans Mono","Courier New",monospace;color:#000}
-  #printarea .ln{line-height:1.2}
-}
 @media (max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
-<style id="pagecss"></style>
+<style id="pagecss">
+@page{size:210mm 297mm;margin:0}
+@media print{
+  html,body{margin:0!important;padding:0!important;background:#fff!important}
+  main{display:none!important}
+  #printarea{display:block!important;width:100%;margin:0;padding:0}
+  #printarea img{display:block;width:100%;height:auto;margin:0;padding:0;border:0;image-rendering:pixelated}
+}
+</style>
 </head>
 <body>
 <main>
@@ -64,15 +63,20 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
   <section class="card">
     <h2>Imprimir</h2>
     <button id="bPrint">1 · Pantalla de impresión de Android</button>
-    <p class="hint">Para la impresora del POS. Se abre la pantalla de imprimir de Android: elija la impresora del POS si no está elegida, e imprima.</p>
+    <p class="hint">Para la impresora del POS. En la pantalla de Android elija la impresora del POS. En Tamaño de papel deje ISO A6, o uno más chico (A7, A8, A9), e imprima.</p>
+
+    <label class="mode">Modo de los botones 2 y 3<select data-k="mode"><option value="text">Texto (rápido)</option><option value="image">Imagen (todo como dibujo)</option></select></label>
 
     <button id="bSerial">2 · Bluetooth clásico</button>
     <button id="bSerialAgain" class="alt" hidden>2b · Misma impresora, sin elegir</button>
-    <p class="hint">Para impresoras ya emparejadas en los ajustes de Bluetooth. Sale una lista: elija la impresora. Si la lista sale vacía o sin la impresora, tome captura.</p>
+    <p class="hint">Para impresoras ya emparejadas en los ajustes de Bluetooth. Sale una lista: elija la impresora y toque Conectar. Si la lista sale vacía o sin la impresora, tome captura.</p>
 
     <button id="bBle">3 · Bluetooth BLE</button>
     <button id="bBleAgain" class="alt" hidden>3b · Misma impresora, sin elegir</button>
     <p class="hint">Busca impresoras cercanas. Elija la impresora en la lista. Si no aparece, tome captura.</p>
+
+    <button id="bTable">4 · Tabla de acentos</button>
+    <p class="hint">Imprime las letras con acento de varias formas, en la última impresora usada con el botón 2 o 3.</p>
   </section>
 
   <section class="card">
@@ -84,7 +88,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
   <section class="card">
     <h2>Pasos</h2>
     <ol>
-      <li>Abra esta página en Chrome.</li>
+      <li>Abra esta página en Chrome. Abajo debe decir v2; si dice v1, recargue.</li>
       <li>Pruebe cada botón, uno a la vez. Cada papel lleva su número de prueba.</li>
       <li>Si algo sale mal (letras raras, QR roto, papel cortado), cambie un ajuste abajo y pruebe otra vez.</li>
       <li>Mande por WhatsApp una foto de cada papel y el texto de Resultados (botón Copiar).</li>
@@ -96,10 +100,11 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
     <div class="grid">
       <label>Papel<select data-k="paper"><option value="58">58 mm</option><option value="80">80 mm</option></select></label>
       <label>Letras por línea<select data-k="cpl"><option value="auto">Automático</option><option value="32">32</option><option value="42">42</option><option value="48">48</option><option value="64">64</option></select></label>
+      <label>Acentos (modo Texto)<select data-k="cp"><option value="pc850">PC850</option><option value="pc437">PC437</option><option value="wpc1252">WPC1252</option><option value="pc858">PC858</option><option value="none">Sin acentos</option></select></label>
+      <label>Modo chino (modo Texto)<select data-k="chinese"><option value="off">Apagar (FS .)</option><option value="keep">No tocar</option></select></label>
       <label>Total<select data-k="total"><option value="double">Grande</option><option value="normal">Normal</option></select></label>
       <label>QR<select data-k="qr"><option value="image">Imagen</option><option value="printer">Comando de la impresora</option><option value="none">Sin QR</option></select></label>
       <label>Tamaño del QR<select data-k="qrsize"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></label>
-      <label>Acentos<select data-k="cp"><option value="pc850">PC850</option><option value="pc437">PC437</option><option value="wpc1252">WPC1252</option><option value="pc858">PC858</option><option value="none">Sin acentos</option></select></label>
       <label>Líneas al final<select data-k="feed"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
       <label>Imagen como<select data-k="img"><option value="gsv0">GS v 0</option><option value="esc33">ESC * (otra forma)</option></select></label>
       <label>Bloque, Bluetooth clásico<select data-k="btChunk"><option value="128">128 bytes</option><option value="256">256 bytes</option><option value="512">512 bytes</option><option value="1024">1024 bytes</option></select></label>
@@ -112,10 +117,11 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
 
   <section class="card">
     <h2>Así debe salir</h2>
-    <div class="paperwrap"><div class="paper" id="preview"></div></div>
+    <div class="paperwrap"><img id="preview" alt="Ticket de prueba"></div>
+    <p class="hint">En modo Texto la impresora usa su propia letra; la forma del ticket es la misma.</p>
   </section>
 
-  <footer>Fenix · prueba de impresión v1 · esta página no envía ni guarda datos fuera de este aparato</footer>
+  <footer>Fenix · prueba de impresión v2 · esta página no envía ni guarda datos fuera de este aparato</footer>
 </main>
 <div id="printarea"></div>
 
@@ -126,7 +132,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
 const BLE_SERVICES = [
   '000018f0-0000-1000-8000-00805f9b34fb',
@@ -144,7 +150,9 @@ const SALE = [
   { lot: 'Diaria 3:00 PM', plays: [['37', 100], ['73', 100]] },
   { lot: 'Nica 3:00 PM', plays: [['37', 100], ['73', 100]] }
 ];
-const DEFAULTS = { paper: '58', cpl: 'auto', total: 'double', qr: 'image', qrsize: '6', cp: 'pc850', feed: '4', img: 'gsv0', btChunk: '512', bleChunk: '100', delay: '10', cut: 'no' };
+const DEFAULTS = { paper: '58', cpl: 'auto', mode: 'text', chinese: 'off', total: 'double', qr: 'image', qrsize: '6', cp: 'pc850', feed: '4', img: 'gsv0', btChunk: '512', bleChunk: '100', delay: '10', cut: 'no' };
+const KEY = 'pt.v2.settings';
+const FONT = '"DejaVu Sans Mono","Droid Sans Mono","Noto Sans Mono","Liberation Mono",monospace';
 
 const MAP_437 = { 'á': 0xA0, 'é': 0x82, 'í': 0xA1, 'ó': 0xA2, 'ú': 0xA3, 'ñ': 0xA4, 'Ñ': 0xA5, 'ü': 0x81, 'Ü': 0x9A, 'É': 0x90, '¿': 0xA8, '¡': 0xAD };
 const MAP_850 = Object.assign({}, MAP_437, { 'Á': 0xB5, 'Í': 0xD6, 'Ó': 0xE0, 'Ú': 0xE9 });
@@ -156,15 +164,18 @@ const CP = {
   pc858: { n: 19, map: MAP_850, label: 'PC858' },
   none: { n: null, map: null, label: 'sin acentos' }
 };
+const ACCENTS = 'áéíóúñÑü¿¡';
+const TABLE_WITH_FS = [0, 2, 3, 6, 11, 16, 19];
+const TABLE_WITHOUT_FS = [2, 16];
 
 let S = loadSettings();
-const state = { port: null, dev: null, ch: null, busy: false, info: [] };
+const state = { port: null, dev: null, ch: null, last: null, busy: false, info: [] };
 
 function loadSettings() {
-  try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pt.settings') || '{}')); }
+  try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); }
   catch (e) { return Object.assign({}, DEFAULTS); }
 }
-function saveSettings() { try { localStorage.setItem('pt.settings', JSON.stringify(S)); } catch (e) {} }
+function saveSettings() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function nextNumber() {
   let n = 1;
   try { n = (parseInt(localStorage.getItem('pt.count') || '0', 10) || 0) + 1; localStorage.setItem('pt.count', String(n)); } catch (e) {}
@@ -180,7 +191,6 @@ function escHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;
 
 function cpl() { return S.cpl === 'auto' ? (S.paper === '80' ? 48 : 32) : parseInt(S.cpl, 10); }
 function dots() { return S.paper === '80' ? 576 : 384; }
-function printableMm() { return S.paper === '80' ? 72 : 48; }
 function money(p) { return (p * 5 / 100).toFixed(2); }
 function padL(s, n) { s = String(s); return s.length >= n ? s : ' '.repeat(n - s.length) + s; }
 function row(l, mid, r, W) {
@@ -199,15 +209,18 @@ function wrap(s, W) {
   if (cur) out.push(cur);
   return out;
 }
+function ruler(W) { let s = ''; for (let i = 1; i <= W; i++) s += String(i % 10); return s; }
 function summary() {
-  const q = S.qr === 'none' ? 'sin QR' : (S.qr === 'printer' ? 'QR comando ' : 'QR imagen ') + (S.qr === 'none' ? '' : S.qrsize);
-  return `${S.paper} mm, ${cpl()} letras, ${q}, ${CP[S.cp].label}${S.qr === 'image' && S.img === 'esc33' ? ', ESC *' : ''}`;
+  const q = S.qr === 'none' ? 'sin QR' : (S.mode === 'text' && S.qr === 'printer' ? 'QR comando ' : 'QR imagen ') + S.qrsize;
+  const how = S.mode === 'image' ? `imagen ${S.img === 'esc33' ? 'ESC *' : 'GS v 0'}` : `texto ${CP[S.cp].label}${S.chinese === 'off' ? ' FS.' : ''}`;
+  return `${S.paper} mm, ${cpl()} letras, ${how}, ${q}`;
 }
-function model(n, when) {
+function model(n, when, how) {
   const W = cpl(), m = [];
   m.push({ t: 'text', s: 'FENIX', align: 'c', bold: true, big: true });
   m.push({ t: 'text', s: 'TICKET DE PRUEBA, NO VÁLIDO', align: 'c', bold: true });
   m.push({ t: 'text', s: `Prueba #${n}  ${when}`, align: 'c' });
+  m.push({ t: 'text', s: ruler(W) });
   m.push({ t: 'text', s: 'Vendedor: Prueba' });
   m.push({ t: 'text', s: 'Cliente: Ñandú Pérez' });
   m.push({ t: 'rule' });
@@ -224,8 +237,77 @@ function model(n, when) {
   if (S.qr !== 'none') m.push({ t: 'qr' });
   m.push({ t: 'text', s: 'Revise su ticket', align: 'c' });
   m.push({ t: 'text', s: QR_TEXT.replace('https://', ''), align: 'c' });
-  m.push({ t: 'text', s: summary(), align: 'c' });
+  m.push({ t: 'text', s: how || summary(), align: 'c' });
   return m;
+}
+
+/* ---------- QR ---------- */
+function qrMatrix() {
+  const q = qrcode(0, 'M'); q.addData(QR_TEXT); q.make();
+  const n = q.getModuleCount(), m = [];
+  for (let r = 0; r < n; r++) { const rw = []; for (let c = 0; c < n; c++) rw.push(q.isDark(r, c)); m.push(rw); }
+  return m;
+}
+function qrScale(n, W) { let s = Math.max(1, parseInt(S.qrsize, 10)); while ((n + 8) * s > W && s > 1) s--; return s; }
+function qrBitmap() {
+  const m = qrMatrix(), n = m.length, W = dots(), s = qrScale(n, W);
+  const qz = 2 * s, size = n * s, H = size + 2 * qz, x0 = Math.floor((W - size) / 2), bpr = W / 8, rows = [];
+  for (let y = 0; y < H; y++) {
+    const r = new Uint8Array(bpr);
+    if (y >= qz && y < qz + size) {
+      const my = Math.floor((y - qz) / s);
+      for (let mx = 0; mx < n; mx++) if (m[my][mx]) for (let k = 0; k < s; k++) { const x = x0 + mx * s + k; r[x >> 3] |= (0x80 >> (x & 7)); }
+    }
+    rows.push(r);
+  }
+  return { rows, W, H };
+}
+
+/* ---------- El ticket como dibujo (la pantalla de Android, el modo Imagen y la vista previa) ---------- */
+function renderTicket(n, when, how) {
+  const W = dots(), cols = cpl(), cell = W / cols, lineH = Math.round(cell * 2), pad = 8;
+  const items = model(n, when, how);
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = `100px ${FONT}`;
+  const adv = probe.measureText('0').width / 100 || 0.6;
+  const fontPx = cell / adv;
+  const qr = S.qr !== 'none' ? qrMatrix() : null;
+  const qs = qr ? qrScale(qr.length, W) : 0;
+  const plan = [];
+  let y = pad;
+  for (const it of items) {
+    if (it.t === 'qr') { const h = (qr.length + 4) * qs; plan.push({ it, y, h, keep: true }); y += h; continue; }
+    const lines = it.t === 'rule' ? ['-'.repeat(cols)] : wrap(it.s, it.big ? Math.floor(cols / 2) : cols);
+    for (const ln of lines) { const h = it.big ? lineH * 2 : lineH; plan.push({ it, ln, y, h }); y += h; }
+  }
+  const H = y + pad;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000'; g.textBaseline = 'middle';
+  for (const p of plan) {
+    if (p.it.t === 'qr') {
+      const size = qr.length * qs, x0 = Math.floor((W - size) / 2), y0 = p.y + 2 * qs;
+      for (let r = 0; r < qr.length; r++) for (let k = 0; k < qr.length; k++) if (qr[r][k]) g.fillRect(x0 + k * qs, y0 + r * qs, qs, qs);
+      continue;
+    }
+    const big = !!p.it.big, cw = big ? cell * 2 : cell, len = p.ln.length;
+    g.font = `${p.it.bold ? 'bold ' : ''}${(big ? fontPx * 2 : fontPx).toFixed(2)}px ${FONT}`;
+    const left = p.it.align === 'c' ? Math.floor((W - len * cw) / 2) : p.it.align === 'r' ? W - len * cw : 0;
+    let i = 0;
+    for (const ch of p.ln) { if (ch !== ' ') g.fillText(ch, left + i * cw, p.y + p.h / 2 + 1); i++; }
+  }
+  const img = g.getImageData(0, 0, W, H), d = img.data, bpr = W / 8, rows = [];
+  for (let yy = 0; yy < H; yy++) {
+    const r = new Uint8Array(bpr);
+    for (let x = 0; x < W; x++) {
+      const o = (yy * W + x) * 4, dark = (d[o] + d[o + 1] + d[o + 2]) < 3 * 150;
+      if (dark) r[x >> 3] |= (0x80 >> (x & 7));
+      d[o] = d[o + 1] = d[o + 2] = dark ? 0 : 255; d[o + 3] = 255;
+    }
+    rows.push(r);
+  }
+  g.putImageData(img, 0, 0);
+  return { canvas: c, W, H, rows, boxes: plan.map((p) => ({ y: p.y, h: p.h, keep: !!p.keep })), fontPx: +fontPx.toFixed(2), adv: +adv.toFixed(3) };
 }
 
 /* ---------- ESC/POS ---------- */
@@ -241,31 +323,37 @@ function enc(s, key) {
   }
   return out;
 }
-function qrMatrix() {
-  const q = qrcode(0, 'M'); q.addData(QR_TEXT); q.make();
-  const n = q.getModuleCount(), m = [];
-  for (let r = 0; r < n; r++) { const rw = []; for (let c = 0; c < n; c++) rw.push(q.isDark(r, c)); m.push(rw); }
-  return m;
-}
-function qrBitmap() {
-  const m = qrMatrix(), n = m.length, W = dots();
-  let s = Math.max(1, parseInt(S.qrsize, 10));
-  while ((n + 8) * s > W && s > 1) s--;
-  const qz = 2 * s, size = n * s, H = size + 2 * qz, x0 = Math.floor((W - size) / 2), bpr = W / 8, rows = [];
-  for (let y = 0; y < H; y++) {
-    const r = new Uint8Array(bpr);
-    if (y >= qz && y < qz + size) {
-      const my = Math.floor((y - qz) / s);
-      for (let mx = 0; mx < n; mx++) if (m[my][mx]) for (let k = 0; k < s; k++) { const x = x0 + mx * s + k; r[x >> 3] |= (0x80 >> (x & 7)); }
+function pushImage(P, b, rows, W) {
+  const bpr = W / 8;
+  if (S.img === 'esc33') {
+    P([0x1B, 0x33, 24]);
+    for (let y0 = 0; y0 < rows.length; y0 += 24) {
+      P([0x1B, 0x2A, 33, W & 0xFF, (W >> 8) & 0xFF]);
+      for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) {
+        let v = 0;
+        for (let bit = 0; bit < 8; bit++) { const y = y0 + k * 8 + bit; if (y < rows.length && (rows[y][x >> 3] & (0x80 >> (x & 7)))) v |= (0x80 >> bit); }
+        b.push(v);
+      }
+      P([0x0A]);
     }
-    rows.push(r);
+    P([0x1B, 0x32]);
+  } else {
+    for (let y0 = 0; y0 < rows.length; y0 += 64) {
+      const h = Math.min(64, rows.length - y0);
+      P([0x1D, 0x76, 0x30, 0x00, bpr & 0xFF, (bpr >> 8) & 0xFF, h & 0xFF, (h >> 8) & 0xFF]);
+      for (let y = y0; y < y0 + h; y++) P(rows[y]);
+    }
   }
-  return { rows, W, H };
 }
-function buildEsc(n, when) {
+function finish(P) {
+  P([0x1B, 0x45, 0, 0x1D, 0x21, 0, 0x1B, 0x61, 0, 0x1B, 0x64, parseInt(S.feed, 10)]);
+  if (S.cut === 'yes') P([0x1D, 0x56, 0x42, 0x00]);
+}
+function buildEscText(n, when) {
   const b = [];
   const P = (arr) => { for (let i = 0; i < arr.length; i++) b.push(arr[i]); };
   P([0x1B, 0x40]);
+  if (S.chinese === 'off') P([0x1C, 0x2E]);
   if (CP[S.cp].n !== null) P([0x1B, 0x74, CP[S.cp].n]);
   for (const it of model(n, when)) {
     if (it.t === 'text') {
@@ -283,77 +371,52 @@ function buildEsc(n, when) {
         P([0x1D, 0x28, 0x6B, L & 0xFF, (L >> 8) & 0xFF, 0x31, 0x50, 0x30]); P(d);
         P([0x1D, 0x28, 0x6B, 0x03, 0x00, 0x31, 0x51, 0x30]); P([0x0A]);
       } else {
-        const bm = qrBitmap(), W = bm.W, bpr = W / 8, rows = bm.rows;
-        if (S.img === 'esc33') {
-          P([0x1B, 0x33, 24]);
-          for (let y0 = 0; y0 < rows.length; y0 += 24) {
-            P([0x1B, 0x2A, 33, W & 0xFF, (W >> 8) & 0xFF]);
-            for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) {
-              let v = 0;
-              for (let bit = 0; bit < 8; bit++) { const y = y0 + k * 8 + bit; if (y < rows.length && (rows[y][x >> 3] & (0x80 >> (x & 7)))) v |= (0x80 >> bit); }
-              b.push(v);
-            }
-            P([0x0A]);
-          }
-          P([0x1B, 0x32]);
-        } else {
-          for (let y0 = 0; y0 < rows.length; y0 += 64) {
-            const h = Math.min(64, rows.length - y0);
-            P([0x1D, 0x76, 0x30, 0x00, bpr & 0xFF, (bpr >> 8) & 0xFF, h & 0xFF, (h >> 8) & 0xFF]);
-            for (let y = y0; y < y0 + h; y++) P(rows[y]);
-          }
-        }
+        const bm = qrBitmap(); P([0x1B, 0x61, 0]); pushImage(P, b, bm.rows, bm.W);
       }
       P([0x1B, 0x61, 0]);
     }
   }
-  P([0x1B, 0x45, 0, 0x1D, 0x21, 0, 0x1B, 0x61, 0, 0x1B, 0x64, parseInt(S.feed, 10)]);
+  finish(P);
+  return new Uint8Array(b);
+}
+function buildEscImage(n, when) {
+  const b = [];
+  const P = (arr) => { for (let i = 0; i < arr.length; i++) b.push(arr[i]); };
+  const t = renderTicket(n, when);
+  P([0x1B, 0x40, 0x1B, 0x61, 0]);
+  pushImage(P, b, t.rows, t.W);
+  finish(P);
+  return new Uint8Array(b);
+}
+function buildEsc(n, when) { return S.mode === 'image' ? buildEscImage(n, when) : buildEscText(n, when); }
+function buildTable(n, when) {
+  const b = [];
+  const P = (arr) => { for (let i = 0; i < arr.length; i++) b.push(arr[i]); };
+  const A = enc(ACCENTS, 'pc850'), B = enc(ACCENTS, 'wpc1252');
+  const L = (s) => { P(enc(s, 'none')); P([0x0A]); };
+  const line = (cpn) => { P([0x1B, 0x74, cpn]); P(enc(`n=${String(cpn).padStart(2, '0')} a:`, 'none')); P(A); P(enc(' b:', 'none')); P(B); P([0x0A]); };
+  P([0x1B, 0x40, 0x1C, 0x2E, 0x1B, 0x61, 0, 0x1B, 0x45, 1]);
+  L(`TABLA DE ACENTOS #${n}`);
+  P([0x1B, 0x45, 0]);
+  L(when);
+  L('a = PC850   b = WPC1252');
+  L('Busque la fila con acentos bien');
+  L('Con FS . (modo chino apagado):');
+  for (const cpn of TABLE_WITH_FS) line(cpn);
+  P([0x1B, 0x40]);
+  L('Sin FS . (despues de ESC @):');
+  for (const cpn of TABLE_WITHOUT_FS) line(cpn);
+  P([0x1B, 0x40]);
+  P([0x1B, 0x64, parseInt(S.feed, 10)]);
   if (S.cut === 'yes') P([0x1D, 0x56, 0x42, 0x00]);
   return new Uint8Array(b);
 }
 
-/* ---------- Pantalla y papel ---------- */
-function qrSVG(px) {
-  const m = qrMatrix(), n = m.length, q = 2, N = n + 2 * q;
-  let d = '';
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c]) d += `M${c + q} ${r + q}h1v1h-1z`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
-}
-function receiptHTML(n, when, qrPx) {
-  const W = cpl(); let h = '';
-  for (const it of model(n, when)) {
-    if (it.t === 'text') {
-      for (const ln of wrap(it.s, it.big ? Math.floor(W / 2) : W)) h += `<div class="ln ${it.align || 'l'}${it.bold ? ' b' : ''}${it.big ? ' big' : ''}">${escHtml(ln) || '&nbsp;'}</div>`;
-    } else if (it.t === 'rule') h += `<div class="ln">${'-'.repeat(W)}</div>`;
-    else if (it.t === 'qr') h += `<div class="qr">${qrSVG(qrPx)}</div>`;
-  }
-  return h;
-}
-function receiptHeightMm(fs) {
-  const pa = $('printarea');
-  if (!pa.innerHTML) return 200;
-  const mm = printableMm(), keep = pa.getAttribute('style') || '';
-  pa.setAttribute('style', `display:block;position:absolute;left:-9999px;top:0;width:${mm}mm;font-size:${fs}mm;font-family:"DejaVu Sans Mono","Noto Sans Mono","Courier New",monospace`);
-  pa.querySelectorAll('.ln').forEach((l) => { l.style.lineHeight = l.classList.contains('big') ? '1.15' : '1.2'; });
-  pa.querySelectorAll('.qr svg').forEach((s) => { s.style.width = (mm * 0.55).toFixed(1) + 'mm'; s.style.height = (mm * 0.55).toFixed(1) + 'mm'; });
-  const px = pa.offsetHeight;
-  pa.setAttribute('style', keep);
-  return Math.ceil(px / 3.7795 + 10);
-}
-function setPageCss() {
-  const mm = printableMm(), W = cpl();
-  const fs = (mm / (W * 0.61)).toFixed(3);
-  $('pagecss').textContent =
-    `@page{size:${S.paper}mm ${receiptHeightMm(fs)}mm;margin:0}` +
-    `@media print{#printarea{width:${mm}mm;margin-left:${(parseInt(S.paper, 10) - mm) / 2}mm;font-size:${fs}mm}#printarea .qr svg{width:${(mm * 0.55).toFixed(1)}mm;height:${(mm * 0.55).toFixed(1)}mm}}`;
-}
+/* ---------- Pantalla ---------- */
 function render() {
-  const W = cpl();
-  const box = $('preview');
-  box.style.width = `calc(${(W * 0.61).toFixed(2)}em + 24px)`;
-  box.style.fontSize = W > 42 ? '10px' : W > 32 ? '12px' : '14px';
-  box.innerHTML = receiptHTML('N', now(), Math.round(W * 0.6 * parseFloat(box.style.fontSize) * 0.55));
-  setPageCss();
+  const t = renderTicket('N', now());
+  $('preview').src = t.canvas.toDataURL('image/png');
+  $('preview').style.width = S.paper === '80' ? '100%' : '288px';
 }
 
 /* ---------- Resultados ---------- */
@@ -372,11 +435,10 @@ function errText(e) {
 }
 function secs(t0) { return ((performance.now() - t0) / 1000).toFixed(1); }
 function short(u) { u = String(u || ''); return u.endsWith('-0000-1000-8000-00805f9b34fb') ? u.slice(4, 8) : u; }
-function setBusy(on) { state.busy = on; for (const id of ['bPrint', 'bSerial', 'bSerialAgain', 'bBle', 'bBleAgain']) $(id).disabled = on; }
+function setBusy(on) { state.busy = on; for (const id of ['bPrint', 'bSerial', 'bSerialAgain', 'bBle', 'bBleAgain', 'bTable']) $(id).disabled = on; }
 async function writeChunks(fn, data, size, delay) {
   for (let i = 0; i < data.length; i += size) { await fn(data.slice(i, i + size)); if (delay) await sleep(delay); }
 }
-
 async function refreshAgain() {
   let serial = !!state.port, ble = !!state.dev;
   try { if (!serial && 'serial' in navigator) serial = (await navigator.serial.getPorts()).length > 0; } catch (e) {}
@@ -384,20 +446,35 @@ async function refreshAgain() {
   $('bSerialAgain').hidden = !serial; $('bBleAgain').hidden = !ble;
 }
 
-/* 1. Pantalla de impresión de Android */
-function doPrint() {
-  const n = nextNumber();
-  $('printarea').innerHTML = receiptHTML(n, now(), 200);
-  setPageCss();
-  log(`#${n} Pantalla de impresión: se pidió abrir. Anote si salió el papel y cómo (${summary()}).`);
+/* 1. Pantalla de impresión de Android: el ticket como dibujo, a todo el ancho de la hoja */
+async function doPrint() {
+  if (state.busy) return;
+  const n = nextNumber(), t = renderTicket(n, now(), `${S.paper} mm, ${cpl()} letras, pantalla Android`);
+  const pa = $('printarea'), imgs = [];
+  pa.textContent = '';
+  // Una tira por línea, y el QR en tiras de 12 puntos: un corte de hoja cae entre tiras, nunca dentro de una letra.
+  const strips = [];
+  for (const bx of t.boxes) {
+    if (!bx.keep) { strips.push(bx); continue; }
+    for (let y = bx.y; y < bx.y + bx.h; y += 12) strips.push({ y, h: Math.min(12, bx.y + bx.h - y) });
+  }
+  for (const bx of strips) {
+    const c = document.createElement('canvas'); c.width = t.W; c.height = bx.h;
+    c.getContext('2d').drawImage(t.canvas, 0, bx.y, t.W, bx.h, 0, 0, t.W, bx.h);
+    const im = new Image(); im.alt = ''; im.src = c.toDataURL('image/png'); pa.appendChild(im); imgs.push(im);
+  }
+  try { await Promise.all(imgs.map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}))); } catch (e) {}
+  log(`#${n} Pantalla de impresión: se pidió abrir (dibujo de ${t.W} × ${t.H} puntos, hoja A4 para llenar el ancho). Anote el tamaño de papel elegido y cómo salió.`);
   try { window.print(); } catch (e) { log(`#${n} Pantalla de impresión: ${errText(e)}`); }
 }
 window.addEventListener('afterprint', () => log('Pantalla de impresión: cerrada.'));
 
 /* 2. Bluetooth clásico (Web Serial) */
-async function doSerial(reuse) {
+async function doSerial(reuse, what) {
   if (state.busy) return;
-  const n = nextNumber(), data = buildEsc(n, now()), t0 = performance.now();
+  const table = what === 'table', n = nextNumber(), when = now();
+  const data = table ? buildTable(n, when) : buildEsc(n, when), t0 = performance.now();
+  const name = table ? 'Tabla de acentos por Bluetooth clásico' : `Bluetooth clásico${reuse ? ' (misma)' : ''}`;
   setBusy(true);
   try {
     if (!('serial' in navigator)) throw Object.assign(new Error('Este navegador no tiene Bluetooth clásico (Web Serial). Necesita Chrome 138 o más nuevo, en Android.'), { name: 'NoDisponible' });
@@ -414,9 +491,9 @@ async function doSerial(reuse) {
     const w = port.writable.getWriter();
     try { await writeChunks((c) => w.write(c), data, parseInt(S.btChunk, 10), parseInt(S.delay, 10)); }
     finally { w.releaseLock(); }
-    state.port = port;
-    log(`#${n} Bluetooth clásico${reuse ? ' (misma)' : ''}: ENVIADO, ${data.length} bytes en ${secs(t0)} s${info.bluetoothServiceClassId ? ', servicio ' + short(info.bluetoothServiceClassId) : ''}${info.usbVendorId ? ', USB ' + info.usbVendorId + ':' + info.usbProductId : ''} (${summary()}). Anote si salió bien.`);
-  } catch (e) { log(`#${n} Bluetooth clásico${reuse ? ' (misma)' : ''}: ${errText(e)}`); }
+    state.port = port; state.last = 'serial';
+    log(`#${n} ${name}: ENVIADO, ${data.length} bytes en ${secs(t0)} s${info.bluetoothServiceClassId ? ', servicio ' + short(info.bluetoothServiceClassId) : ''}${info.usbVendorId ? ', USB ' + info.usbVendorId + ':' + info.usbProductId : ''}${table ? '' : ' (' + summary() + ')'}. Anote si salió bien.`);
+  } catch (e) { log(`#${n} ${name}: ${errText(e)}`); }
   setBusy(false); refreshAgain();
 }
 
@@ -434,9 +511,11 @@ async function findWritable(server) {
   }
   return { ch: null, found };
 }
-async function doBle(reuse) {
+async function doBle(reuse, what) {
   if (state.busy) return;
-  const n = nextNumber(), data = buildEsc(n, now()), t0 = performance.now();
+  const table = what === 'table', n = nextNumber(), when = now();
+  const data = table ? buildTable(n, when) : buildEsc(n, when), t0 = performance.now();
+  const name = table ? 'Tabla de acentos por BLE' : `Bluetooth BLE${reuse ? ' (misma)' : ''}`;
   setBusy(true);
   try {
     if (!('bluetooth' in navigator)) throw Object.assign(new Error('Este navegador no tiene Bluetooth BLE (Web Bluetooth).'), { name: 'NoDisponible' });
@@ -449,15 +528,23 @@ async function doBle(reuse) {
       dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
     }
     const server = dev.gatt.connected ? dev.gatt : await dev.gatt.connect();
-    let ch = state.dev === dev ? state.ch : null, found = [];
+    let ch = state.dev === dev && dev.gatt.connected ? state.ch : null, found = [];
     if (!ch) { const r = await findWritable(server); ch = r.ch; found = r.found; }
     if (!ch) throw Object.assign(new Error(`La impresora "${dev.name || 'sin nombre'}" no tiene un canal de escritura conocido. Servicios vistos: ${found.join(', ') || 'ninguno'}.`), { name: 'SinCanal' });
     const noResp = ch.properties.writeWithoutResponse;
     await writeChunks((c) => noResp ? ch.writeValueWithoutResponse(c) : (ch.writeValueWithResponse ? ch.writeValueWithResponse(c) : ch.writeValue(c)), data, parseInt(S.bleChunk, 10), parseInt(S.delay, 10));
-    state.dev = dev; state.ch = ch;
-    log(`#${n} Bluetooth BLE${reuse ? ' (misma)' : ''}: ENVIADO, ${data.length} bytes en ${secs(t0)} s, "${dev.name || 'sin nombre'}", servicio ${short(ch.service.uuid)}, canal ${short(ch.uuid)}${noResp ? '' : ', con respuesta'} (${summary()}, bloque ${S.bleChunk}). Anote si salió bien.`);
-  } catch (e) { log(`#${n} Bluetooth BLE${reuse ? ' (misma)' : ''}: ${errText(e)}`); }
+    state.dev = dev; state.ch = ch; state.last = 'ble';
+    log(`#${n} ${name}: ENVIADO, ${data.length} bytes en ${secs(t0)} s, "${dev.name || 'sin nombre'}", servicio ${short(ch.service.uuid)}, canal ${short(ch.uuid)}${noResp ? '' : ', con respuesta'}${table ? '' : ' (' + summary() + ', bloque ' + S.bleChunk + ')'}. Anote si salió bien.`);
+  } catch (e) { log(`#${n} ${name}: ${errText(e)}`); }
   setBusy(false); refreshAgain();
+}
+
+/* 4. Tabla de acentos, en la última impresora usada */
+function doTable() {
+  const route = state.last || (state.dev ? 'ble' : state.port ? 'serial' : null);
+  if (route === 'ble') return doBle(true, 'table');
+  if (route === 'serial') return doSerial(true, 'table');
+  log('Tabla de acentos: primero imprima un ticket con el botón 2 o 3 en esa impresora.');
 }
 
 /* ---------- Este aparato ---------- */
@@ -483,23 +570,26 @@ async function showDevice() {
   state.info = rows;
   $('device').innerHTML = rows.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd class="${v === 'sí' ? 'yes' : v === 'no' ? 'no' : ''}">${escHtml(v)}</dd>`).join('');
 }
-
 function copyText() {
   const head = [`Prueba de impresión ${VERSION}, ${now()}`].concat(state.info.map(([k, v]) => `${k}: ${v}`), [`Ajustes: ${summary()}, bloques ${S.btChunk}/${S.bleChunk}, pausa ${S.delay} ms`, '']);
   return head.concat(lines).join('\n');
 }
 
 /* ---------- Arranque ---------- */
+function syncSelects() { document.querySelectorAll('[data-k]').forEach((el) => { el.value = S[el.dataset.k]; }); }
 document.querySelectorAll('[data-k]').forEach((el) => {
-  el.value = S[el.dataset.k];
-  el.addEventListener('change', () => { S[el.dataset.k] = el.value; saveSettings(); render(); log(`Ajuste: ${el.closest('label').firstChild.textContent.trim()} = ${el.options[el.selectedIndex].text}`); });
+  el.addEventListener('change', () => {
+    S[el.dataset.k] = el.value; saveSettings(); render();
+    log(`Ajuste: ${el.closest('label').firstChild.textContent.trim()} = ${el.options[el.selectedIndex].text}`);
+  });
 });
-$('bReset').addEventListener('click', () => { S = Object.assign({}, DEFAULTS); saveSettings(); document.querySelectorAll('[data-k]').forEach((el) => { el.value = S[el.dataset.k]; }); render(); log('Ajustes de fábrica.'); });
+$('bReset').addEventListener('click', () => { S = Object.assign({}, DEFAULTS); saveSettings(); syncSelects(); render(); log('Ajustes de fábrica.'); });
 $('bPrint').addEventListener('click', doPrint);
 $('bSerial').addEventListener('click', () => doSerial(false));
 $('bSerialAgain').addEventListener('click', () => doSerial(true));
 $('bBle').addEventListener('click', () => doBle(false));
 $('bBleAgain').addEventListener('click', () => doBle(true));
+$('bTable').addEventListener('click', doTable);
 $('bCopy').addEventListener('click', async () => {
   const t = copyText();
   try { await navigator.clipboard.writeText(t); log('Resultados copiados: péguelos en WhatsApp.'); }
@@ -507,9 +597,9 @@ $('bCopy').addEventListener('click', async () => {
 });
 $('bClear').addEventListener('click', () => { lines.length = 0; $('log').textContent = ''; });
 
-window.__pt = { buildEsc, enc, model, qrMatrix, qrBitmap, setS: (o) => { Object.assign(S, o); render(); }, getS: () => S };
-render(); showDevice(); refreshAgain();
-log('Lista. Pruebe los botones de arriba.');
+window.__pt = { buildEsc, buildEscText, buildEscImage, buildTable, renderTicket, enc, model, qrMatrix, qrBitmap, doPrint, setS: (o) => { Object.assign(S, o); syncSelects(); render(); }, getS: () => S };
+syncSelects(); render(); showDevice(); refreshAgain();
+log(`Lista (${VERSION}). Pruebe los botones de arriba.`);
 }
 </script>
 </body>
