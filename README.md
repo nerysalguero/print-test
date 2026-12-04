@@ -15,7 +15,12 @@ from A4 down (the POS's print service shrinks each page to fit the paper it is g
 Bluetooth routes, a Texto or Imagen mode (Imagen sends the whole receipt as a picture, so accents
 never depend on the printer's code pages), FS . to turn off the Chinese character mode many
 cheap printers start in, a column ruler on the receipt, and a fourth button that prints the accented
-letters under several code pages. **No data:** the page loads nothing from the
+letters under several code pages.
+
+**v3 (Dec 3, 2026), after the second field test:** the POS's print service leaves a gap of about
+4 mm between pages, which split the QR, so the QR is now kept whole on one page; 1 mm of white on each
+side, since on A6 the service lost the last column of dots; Texto starts on WPC1252, the one code page
+both test printers (a GOOJPRT PT-210 and a MUNBYN) printed right. **No data:** the page loads nothing from the
 network, sends nothing, and keeps only its settings and a test counter in the browser.
 
 `index.html` is built from `print-test/index.src.html` in Fenix's private v2 repository; the QR library inlined in it is

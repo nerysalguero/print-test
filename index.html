@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <title>Prueba de impresión</title>
 <style>
-/* Fenix: prueba de impresión v2. Una sola página, sin red: no envía ni guarda datos fuera del teléfono. */
+/* Fenix: prueba de impresión v3. Una sola página, sin red: no envía ni guarda datos fuera del teléfono. */
 :root{--bg:#f4f5f3;--card:#fff;--ink:#17191a;--soft:#5b6265;--line:#dfe3e1;--acc:#0d7680;--acc2:#0a5d65;--ok:#1d7a3a;--bad:#a5281b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -47,6 +47,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
   main{display:none!important}
   #printarea{display:block!important;width:100%;margin:0;padding:0}
   #printarea img{display:block;width:100%;height:auto;margin:0;padding:0;border:0;image-rendering:pixelated}
+  #printarea img.keep{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
 </head>
@@ -88,7 +89,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
   <section class="card">
     <h2>Pasos</h2>
     <ol>
-      <li>Abra esta página en Chrome. Abajo debe decir v2; si dice v1, recargue.</li>
+      <li>Abra esta página en Chrome. Abajo debe decir v3; si no, recargue.</li>
       <li>Pruebe cada botón, uno a la vez. Cada papel lleva su número de prueba.</li>
       <li>Si algo sale mal (letras raras, QR roto, papel cortado), cambie un ajuste abajo y pruebe otra vez.</li>
       <li>Mande por WhatsApp una foto de cada papel y el texto de Resultados (botón Copiar).</li>
@@ -100,7 +101,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
     <div class="grid">
       <label>Papel<select data-k="paper"><option value="58">58 mm</option><option value="80">80 mm</option></select></label>
       <label>Letras por línea<select data-k="cpl"><option value="auto">Automático</option><option value="32">32</option><option value="42">42</option><option value="48">48</option><option value="64">64</option></select></label>
-      <label>Acentos (modo Texto)<select data-k="cp"><option value="pc850">PC850</option><option value="pc437">PC437</option><option value="wpc1252">WPC1252</option><option value="pc858">PC858</option><option value="none">Sin acentos</option></select></label>
+      <label>Acentos (modo Texto)<select data-k="cp"><option value="wpc1252">WPC1252</option><option value="pc850">PC850</option><option value="pc437">PC437</option><option value="pc858">PC858</option><option value="none">Sin acentos</option></select></label>
       <label>Modo chino (modo Texto)<select data-k="chinese"><option value="off">Apagar (FS .)</option><option value="keep">No tocar</option></select></label>
       <label>Total<select data-k="total"><option value="double">Grande</option><option value="normal">Normal</option></select></label>
       <label>QR<select data-k="qr"><option value="image">Imagen</option><option value="printer">Comando de la impresora</option><option value="none">Sin QR</option></select></label>
@@ -121,7 +122,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
     <p class="hint">En modo Texto la impresora usa su propia letra; la forma del ticket es la misma.</p>
   </section>
 
-  <footer>Fenix · prueba de impresión v2 · esta página no envía ni guarda datos fuera de este aparato</footer>
+  <footer>Fenix · prueba de impresión v3 · esta página no envía ni guarda datos fuera de este aparato</footer>
 </main>
 <div id="printarea"></div>
 
@@ -132,7 +133,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
 const BLE_SERVICES = [
   '000018f0-0000-1000-8000-00805f9b34fb',
@@ -150,8 +151,8 @@ const SALE = [
   { lot: 'Diaria 3:00 PM', plays: [['37', 100], ['73', 100]] },
   { lot: 'Nica 3:00 PM', plays: [['37', 100], ['73', 100]] }
 ];
-const DEFAULTS = { paper: '58', cpl: 'auto', mode: 'text', chinese: 'off', total: 'double', qr: 'image', qrsize: '6', cp: 'pc850', feed: '4', img: 'gsv0', btChunk: '512', bleChunk: '100', delay: '10', cut: 'no' };
-const KEY = 'pt.v2.settings';
+const DEFAULTS = { paper: '58', cpl: 'auto', mode: 'text', chinese: 'off', total: 'double', qr: 'image', qrsize: '6', cp: 'wpc1252', feed: '4', img: 'gsv0', btChunk: '512', bleChunk: '100', delay: '10', cut: 'no' };
+const KEY = 'pt.v3.settings';
 const FONT = '"DejaVu Sans Mono","Droid Sans Mono","Noto Sans Mono","Liberation Mono",monospace';
 
 const MAP_437 = { 'á': 0xA0, 'é': 0x82, 'í': 0xA1, 'ó': 0xA2, 'ú': 0xA3, 'ñ': 0xA4, 'Ñ': 0xA5, 'ü': 0x81, 'Ü': 0x9A, 'É': 0x90, '¿': 0xA8, '¡': 0xAD };
@@ -452,19 +453,19 @@ async function doPrint() {
   const n = nextNumber(), t = renderTicket(n, now(), `${S.paper} mm, ${cpl()} letras, pantalla Android`);
   const pa = $('printarea'), imgs = [];
   pa.textContent = '';
-  // Una tira por línea, y el QR en tiras de 12 puntos: un corte de hoja cae entre tiras, nunca dentro de una letra.
-  const strips = [];
+  // Una tira por línea y el QR entero en una sola: el servicio de impresión deja un espacio entre hojas,
+  // así que una hoja nueva puede empezar entre dos líneas, nunca dentro del QR. Con 1 mm de margen a cada
+  // lado, porque en A6 el servicio perdió la última columna de puntos.
+  const M = 8;
   for (const bx of t.boxes) {
-    if (!bx.keep) { strips.push(bx); continue; }
-    for (let y = bx.y; y < bx.y + bx.h; y += 12) strips.push({ y, h: Math.min(12, bx.y + bx.h - y) });
-  }
-  for (const bx of strips) {
-    const c = document.createElement('canvas'); c.width = t.W; c.height = bx.h;
-    c.getContext('2d').drawImage(t.canvas, 0, bx.y, t.W, bx.h, 0, 0, t.W, bx.h);
-    const im = new Image(); im.alt = ''; im.src = c.toDataURL('image/png'); pa.appendChild(im); imgs.push(im);
+    const c = document.createElement('canvas'); c.width = t.W + 2 * M; c.height = bx.h;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(t.canvas, 0, bx.y, t.W, bx.h, M, 0, t.W, bx.h);
+    const im = new Image(); im.alt = ''; if (bx.keep) im.className = 'keep';
+    im.src = c.toDataURL('image/png'); pa.appendChild(im); imgs.push(im);
   }
   try { await Promise.all(imgs.map((im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}))); } catch (e) {}
-  log(`#${n} Pantalla de impresión: se pidió abrir (dibujo de ${t.W} × ${t.H} puntos, hoja A4 para llenar el ancho). Anote el tamaño de papel elegido y cómo salió.`);
+  log(`#${n} Pantalla de impresión: se pidió abrir (dibujo de ${t.W} × ${t.H} puntos, hoja A4 para llenar el ancho, QR entero). Anote el tamaño de papel elegido y cómo salió.`);
   try { window.print(); } catch (e) { log(`#${n} Pantalla de impresión: ${errText(e)}`); }
 }
 window.addEventListener('afterprint', () => log('Pantalla de impresión: cerrada.'));
