@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <title>Prueba de impresión</title>
 <style>
-/* Fenix: prueba de impresión v3. Una sola página, sin red: no envía ni guarda datos fuera del teléfono. */
+/* Fenix: prueba de impresión v3.1. Una sola página, sin red: no envía ni guarda datos fuera del teléfono. */
 :root{--bg:#f4f5f3;--card:#fff;--ink:#17191a;--soft:#5b6265;--line:#dfe3e1;--acc:#0d7680;--acc2:#0a5d65;--ok:#1d7a3a;--bad:#a5281b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -122,7 +122,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;margin-top:18px}
     <p class="hint">En modo Texto la impresora usa su propia letra; la forma del ticket es la misma.</p>
   </section>
 
-  <footer>Fenix · prueba de impresión v3 · esta página no envía ni guarda datos fuera de este aparato</footer>
+  <footer>Fenix · prueba de impresión v3.1 · esta página no envía ni guarda datos fuera de este aparato</footer>
 </main>
 <div id="printarea"></div>
 
@@ -133,7 +133,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const VERSION = 'v3';
+const VERSION = 'v3.1';
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
 const BLE_SERVICES = [
   '000018f0-0000-1000-8000-00805f9b34fb',
@@ -532,8 +532,9 @@ async function doBle(reuse, what) {
     let ch = state.dev === dev && dev.gatt.connected ? state.ch : null, found = [];
     if (!ch) { const r = await findWritable(server); ch = r.ch; found = r.found; }
     if (!ch) throw Object.assign(new Error(`La impresora "${dev.name || 'sin nombre'}" no tiene un canal de escritura conocido. Servicios vistos: ${found.join(', ') || 'ninguno'}.`), { name: 'SinCanal' });
-    const noResp = ch.properties.writeWithoutResponse;
-    await writeChunks((c) => noResp ? ch.writeValueWithoutResponse(c) : (ch.writeValueWithResponse ? ch.writeValueWithResponse(c) : ch.writeValue(c)), data, parseInt(S.bleChunk, 10), parseInt(S.delay, 10));
+    const noResp = !!ch.properties.writeWithoutResponse && typeof ch.writeValueWithoutResponse === 'function';
+    const withResp = typeof ch.writeValueWithResponse === 'function';
+    await writeChunks((c) => noResp ? ch.writeValueWithoutResponse(c) : (withResp && ch.properties.write ? ch.writeValueWithResponse(c) : ch.writeValue(c)), data, parseInt(S.bleChunk, 10), parseInt(S.delay, 10));
     state.dev = dev; state.ch = ch; state.last = 'ble';
     log(`#${n} ${name}: ENVIADO, ${data.length} bytes en ${secs(t0)} s, "${dev.name || 'sin nombre'}", servicio ${short(ch.service.uuid)}, canal ${short(ch.uuid)}${noResp ? '' : ', con respuesta'}${table ? '' : ' (' + summary() + ', bloque ' + S.bleChunk + ')'}. Anote si salió bien.`);
   } catch (e) { log(`#${n} ${name}: ${errText(e)}`); }
@@ -553,7 +554,7 @@ async function showDevice() {
   const ua = navigator.userAgent;
   const chrome = (ua.match(/Chrome\/(\d+)/) || [])[1];
   const rows = [
-    ['Navegador', chrome ? 'Chrome ' + chrome : 'no es Chrome'],
+    ['Navegador', chrome ? 'Chrome ' + chrome : /iPhone|iPad|iPod/.test(ua) ? 'iPhone o iPad' : 'no es Chrome'],
     ['Bluetooth clásico', 'serial' in navigator ? 'sí' : 'no'],
     ['Bluetooth BLE', 'bluetooth' in navigator ? 'sí' : 'no'],
     ['Página segura', window.isSecureContext ? 'sí' : 'no'],
@@ -572,7 +573,7 @@ async function showDevice() {
   $('device').innerHTML = rows.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd class="${v === 'sí' ? 'yes' : v === 'no' ? 'no' : ''}">${escHtml(v)}</dd>`).join('');
 }
 function copyText() {
-  const head = [`Prueba de impresión ${VERSION}, ${now()}`].concat(state.info.map(([k, v]) => `${k}: ${v}`), [`Ajustes: ${summary()}, bloques ${S.btChunk}/${S.bleChunk}, pausa ${S.delay} ms`, '']);
+  const head = [`Prueba de impresión ${VERSION}, ${now()}`].concat(state.info.map(([k, v]) => `${k}: ${v}`), [`Navegador completo: ${navigator.userAgent}`, `Ajustes: ${summary()}, bloques ${S.btChunk}/${S.bleChunk}, pausa ${S.delay} ms`, '']);
   return head.concat(lines).join('\n');
 }
 
